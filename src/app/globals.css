@@ -130,7 +130,7 @@
 
   /* Colors */
   .linear-gradient {
-    @apply bg-linear-to-t from-[#D3EFFC] to-[#89B5DF];
+    @apply bg-linear-to-t from-[#89B5DF] to-[#D3EFFC];
   }
 
   .angular-gradient {

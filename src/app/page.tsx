@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import { Button } from "@/components/ui/button";
 import Featured from "@/components/Featured";
-import { subParagraphs } from "@/lib/constants/textLayouts";
+import { subParagraphs } from "@/lib/constants";
 import Image from "next/image";
 import InfoCard from "@/components/InfoCard";
 
@@ -12,8 +12,6 @@ import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createUser } from "@/lib/createUser";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
 import { getUserRole } from "@/lib/getUserRole";
 import Footer from "@/components/Footer";
 import LoadingScreen from "@/components/LoadingScreen";
