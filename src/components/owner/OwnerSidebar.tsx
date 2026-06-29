@@ -31,9 +31,6 @@ export default function OwnerSidebar() {
           </button>
         );
       })}
-
-      {/* Create sign out button here */}
-      <div className="mt-auto">Sign Out button</div>
     </aside>
   );
 }

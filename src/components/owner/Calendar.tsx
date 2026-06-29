@@ -8,12 +8,18 @@ type CalendarProps = {
 };
 
 export default function Calendar({ bookings }: CalendarProps) {
+  const TIME_COLUMN_WIDTH = 120;
+  const DAY_COLUMN_WIDTH = 205;
+
+  const CALENDAR_WIDTH = TIME_COLUMN_WIDTH + DAY_COLUMN_WIDTH * 7;
+
   return (
-    <div className="relative ">
+    <div className="relative min-w-max">
       <div
         className="grid"
         style={{
-          gridTemplateColumns: "120px repeat(7, 205px)",
+          width: CALENDAR_WIDTH,
+          gridTemplateColumns: `${TIME_COLUMN_WIDTH}px repeat(7, ${DAY_COLUMN_WIDTH}px)`,
         }}
       >
         <div>
@@ -53,8 +59,6 @@ export default function Calendar({ bookings }: CalendarProps) {
 
         const START_HOUR = 9;
         const ROW_HEIGHT = 80;
-        const TIME_COLUMN_WIDTH = 120;
-        const DAY_COLUMN_WIDTH = 205;
 
         const durationMinutes = (end.getTime() - start.getTime()) / 1000 / 60;
 
@@ -65,7 +69,7 @@ export default function Calendar({ bookings }: CalendarProps) {
           (start.getHours() - START_HOUR) * ROW_HEIGHT +
           (start.getMinutes() / 60) * ROW_HEIGHT;
 
-        const left = TIME_COLUMN_WIDTH + dayIndex * DAY_COLUMN_WIDTH;
+        const left = TIME_COLUMN_WIDTH + dayIndex * DAY_COLUMN_WIDTH + 4;
 
         return (
           <div
@@ -75,7 +79,7 @@ export default function Calendar({ bookings }: CalendarProps) {
               top,
               left,
               height,
-              width: DAY_COLUMN_WIDTH,
+              width: DAY_COLUMN_WIDTH - 7,
             }}
           >
             <BookingCard booking={booking} />

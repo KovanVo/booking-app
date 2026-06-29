@@ -13,14 +13,17 @@ import {
   addDoc,
   serverTimestamp,
 } from "firebase/firestore";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import LoadingScreen from "@/components/LoadingScreen";
+import ErrorMessage from "@/components/ErrorMessage";
+import { ChevronLeft } from "lucide-react";
 
 export default function Book() {
   const { user } = useUser();
   const { id: businessId } = useParams();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const serviceId = searchParams.get("serviceId");
 
@@ -35,6 +38,9 @@ export default function Book() {
   const [loadingBookings, setLoadingBookings] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isErrorOpen, setIsErrorOpen] = useState(false);
+
+  const [errorMessage, setErrorMessage] = useState("");
 
   const customerName =
     user?.fullName || [user?.firstName].filter(Boolean).join(" ") || "Unknown";
@@ -115,9 +121,9 @@ export default function Book() {
           where("startAt", "<", Timestamp.fromDate(dayEnd)),
         );
 
-        const snap = await getDocs(bookingsQuery);
+        const bookingSnap = await getDocs(bookingsQuery);
 
-        const bookings = snap.docs.map((doc) => ({
+        const bookings = bookingSnap.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         }));
@@ -171,6 +177,35 @@ export default function Book() {
       const startAt = new Date(selectedSlot);
 
       const endAt = new Date(startAt.getTime() + service.duration * 60000);
+      console.log("Checking for conflicts...");
+
+      const bookingQuery = query(
+        collection(db, "bookings"),
+        where("businessId", "==", businessId),
+      );
+
+      const bookingSnap = await getDocs(bookingQuery);
+
+      console.log("Bookings found:", bookingSnap.docs.length);
+
+      for (const doc of bookingSnap.docs) {
+        const booking = doc.data() as {
+          startAt: Date;
+          endAt: Date;
+          status?: string;
+        };
+        const isConflict = overlaps(startAt, endAt, booking);
+
+        console.log("Overlap:", isConflict);
+
+        if (isConflict) {
+          setErrorMessage("This time slot has already been booked!");
+          setIsErrorOpen(true);
+          return;
+        }
+      }
+
+      console.log("Conflict:", bookingSnap.docs);
 
       const ref = await addDoc(collection(db, "bookings"), {
         userId: user?.id,
@@ -233,6 +268,11 @@ export default function Book() {
     <div>
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10 mt-10 flex flex-col gap-5">
         <div className="h1">Selected services</div>
+        <ErrorMessage
+          isOpen={isErrorOpen}
+          onClose={setIsErrorOpen}
+          message={errorMessage}
+        />
 
         <div
           key={service.id}
@@ -297,6 +337,10 @@ export default function Book() {
             </div>
           </div>
         </div>
+        <Button className="primary-btn w-30" onClick={() => router.back()}>
+          <ChevronLeft className="animate-side-to-side" />
+          Go back
+        </Button>
       </div>
     </div>
   );

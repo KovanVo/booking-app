@@ -10,6 +10,7 @@ import { getUserRole } from "@/lib/getUserRole";
 import ServicesList from "@/components/owner/ServicesList";
 import BookingCard from "@/components/owner/BookingCard";
 import AddServiceForm from "@/components/owner/AddServiceForm";
+import { Button } from "@/components/ui/button";
 
 export default function OwnerDashboard() {
   const { user, isLoaded } = useUser();
@@ -127,9 +128,27 @@ export default function OwnerDashboard() {
       <section className="p-20 flex flex-col gap-10 select-none">
         {/* Business */}
         {business && (
-          <div className="mb-6">
-            <h2 className="text-4xl font-semibold">{business.name}</h2>
-            <p className="text-gray-600">{business.description}</p>
+          <div className="mb-6 flex justify-between">
+            <div>
+              <h2 className="text-4xl font-semibold">{business.name}</h2>
+              <p className="text-gray-600">{business.description}</p>
+            </div>
+            <div>
+              <Button
+                onClick={handleSignOut}
+                className="text-3xs flex items-center gap-2 transition-all duration-300 primary-btn"
+              >
+                {signedOut ? "Signed out" : "Sign out"}
+
+                <span
+                  className={`transition-all duration-300 ${
+                    signedOut ? "opacity-100 scale-100" : "opacity-0 scale-50"
+                  }`}
+                >
+                  ✓
+                </span>
+              </Button>
+            </div>
           </div>
         )}
 
@@ -165,7 +184,12 @@ export default function OwnerDashboard() {
           ) : (
             <ul className="grid grid-cols-4 gap-4">
               {bookings.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} />
+                <div
+                  key={booking.id}
+                  onClick={() => router.push("/owner/calendar")}
+                >
+                  <BookingCard key={booking.id} booking={booking} />
+                </div>
               ))}
             </ul>
           )}
