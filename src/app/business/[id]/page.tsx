@@ -67,7 +67,9 @@ export default function businessPage() {
       </nav>
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10 mt-10 flex flex-col gap-5">
         <h1 className="text-6xl font-bold">{business?.name}</h1>
-        <p className="text-sm text-gray-500">{business?.description}</p>
+
+        {/* Should say: Closed - opens soon at 9:00am • 36 Joston Street, Collingwood (description is temporary)*/}
+        <p className="text-md text-gray-500">{business?.description}</p>
 
         {/* Images */}
         <div className="grid grid-flow-col grid-rows-4  gap-5">
